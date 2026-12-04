@@ -189,14 +189,23 @@ func (d *decoder) apply(op operation) error {
 	return err
 }
 
-// decompress fills the dictionary unless no space for new data is
-// available. If the end of the LZMA stream has been reached io.EOF will
-// be returned.
-func (d *decoder) decompress() error {
+// decompress buffers enough output for a read or until the dictionary is full.
+// It returns io.EOF at the end of the LZMA stream.
+func (d *decoder) decompress(want int) error {
 	if d.eos {
 		return io.EOF
 	}
-	for d.Dict.Available() >= maxMatchLen {
+	// Decode at least 32 KiB to amortize small reads. Preserve room for
+	// a full match and leave the dictionary capacity unchanged.
+	const minReadAhead = 32 << 10
+	if want < minReadAhead {
+		want = minReadAhead
+	}
+	stop := d.Dict.Available() - want + 1
+	if stop < maxMatchLen {
+		stop = maxMatchLen
+	}
+	for d.Dict.Available() >= stop {
 		op, err := d.readOp()
 		switch err {
 		case nil:
@@ -265,7 +274,7 @@ func (d *decoder) Read(p []byte) (n int, err error) {
 		if n >= len(p) {
 			return n, nil
 		}
-		if err = d.decompress(); err != nil && err != io.EOF {
+		if err = d.decompress(len(p) - n); err != nil && err != io.EOF {
 			return n, err
 		}
 	}

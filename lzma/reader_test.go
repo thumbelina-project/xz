@@ -432,3 +432,35 @@ func TestZeroPrefixIssue(t *testing.T) {
 		})
 	}
 }
+
+func TestReaderBoundsReadAhead(t *testing.T) {
+	const dictSize = 128 << 10
+	payload := bytes.Repeat([]byte("repeat through the dictionary"), 16<<10)
+	var packed bytes.Buffer
+	w, err := (WriterConfig{DictCap: dictSize, Size: int64(len(payload))}).NewWriter(&packed)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := w.Write(payload); err != nil {
+		t.Fatal(err)
+	}
+	if err := w.Close(); err != nil {
+		t.Fatal(err)
+	}
+
+	r, err := NewReader(bytes.NewReader(packed.Bytes()))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var prefix [128]byte
+	if _, err := io.ReadFull(r, prefix[:]); err != nil || !bytes.Equal(prefix[:], payload[:len(prefix)]) {
+		t.Fatalf("read prefix: %v", err)
+	}
+	if produced := r.d.Decompressed(); produced > 33<<10 {
+		t.Fatalf("read of %d bytes decoded %d bytes", len(prefix), produced)
+	}
+	tail, err := io.ReadAll(r)
+	if err != nil || !bytes.Equal(tail, payload[len(prefix):]) {
+		t.Fatalf("read remainder: %d bytes, %v", len(tail), err)
+	}
+}
