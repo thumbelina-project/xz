@@ -8,8 +8,8 @@ import (
 	"io"
 	"os"
 
-	"github.com/ulikunitz/xz"
-	"github.com/ulikunitz/xz/xio"
+	"github.com/thumbelina-project/xz"
+	"github.com/thumbelina-project/xz/xio"
 )
 
 func ExampleWriteCloserStack() {

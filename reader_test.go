@@ -15,7 +15,7 @@ import (
 	"os"
 	"testing"
 
-	"github.com/ulikunitz/xz/lzma"
+	"github.com/thumbelina-project/xz/lzma"
 )
 
 func readerTestStream(t *testing.T, dictCap int64) []byte {
