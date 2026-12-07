@@ -13,7 +13,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ulikunitz/xz/internal/randtxt"
+	"github.com/thumbelina-project/xz/internal/randtxt"
 )
 
 func TestWriter2SmallDictionaryRoundTrip(t *testing.T) {

@@ -19,9 +19,9 @@ import (
 	"strings"
 	"text/template"
 
-	"github.com/ulikunitz/xz/internal/gflag"
-	"github.com/ulikunitz/xz/internal/term"
-	"github.com/ulikunitz/xz/internal/xlog"
+	"github.com/thumbelina-project/xz/internal/gflag"
+	"github.com/thumbelina-project/xz/internal/term"
+	"github.com/thumbelina-project/xz/internal/xlog"
 )
 
 const (
